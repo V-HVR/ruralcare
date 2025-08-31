@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediConnect - Connecting Rural Patients with Doctors</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#4F46E5',
+            secondary: '#34D399'
+          },
+          borderRadius: {
+            'none': '0px',
+            'sm': '4px',
+            DEFAULT: '8px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '20px',
+            '2xl': '24px',
+            '3xl': '32px',
+            'full': '9999px',
+            'button': '8px'
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet">
+  <style>
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+    }
+    .modal-content {
+      background: white;
+      margin: 10% auto;
+      padding: 20px;
+      width: 90%;
+      max-width: 500px;
+      border-radius: 8px;
+      position: relative;
+    }
+    .error-message {
+      color: red;
+      font-size: 0.875rem;
+      margin-top: 0.25rem;
+    }
+    .success-message {
+      color: green;
+      font-size: 0.875rem;
+      margin-top: 0.25rem;
+    }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <header class="bg-white shadow-sm fixed w-full z-50">
+    <nav class="container mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center space-x-8">
+        <a href="#" class="text-2xl font-bold text-primary">rURal Care</a>
+        <div class="hidden md:flex space-x-6">
+          <a href="#home" class="text-gray-600 hover:text-primary transition duration-300">Home</a>
+          <a href="#about" class="text-gray-600 hover:text-primary transition duration-300">About</a>
+          <a href="#services" class="text-gray-600 hover:text-primary transition duration-300">Services</a>
+          <a href="#contact" class="text-gray-600 hover:text-primary transition duration-300">Contact</a>
+        </div>
+      </div>
+      <div class="flex items-center space-x-4">
+        <div id="profileSection" class="hidden">
+          <button onclick="showProfileModal()" class="flex items-center space-x-2 px-4 py-2 hover:bg-gray-100 rounded-lg">
+            <i class="ri-user-line"></i>
+            <span class="profile-name">Profile</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+  <main class="pt-20">
+    <!-- Home Section -->
+    <section id="home" class="relative bg-gradient-to-r from-gray-50 to-white overflow-hidden">
+      <div class="container mx-auto px-4 py-16 md:py-24">
+        <div class="grid md:grid-cols-2 gap-8 items-center">
+          <div class="space-y-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-900 leading-tight">
+              Connecting Rural Patients with Doctors in Real-time
+            </h1>
+            <p class="text-xl text-gray-600">
+              Get instant access to qualified healthcare professionals near you. Fast, secure, and reliable medical assistance when you need it most.
+            </p>
+            <div id="registrationButtons" class="flex flex-col sm:flex-row gap-4">
+              <button onclick="showModal('patientModal')" class="px-8 py-4 bg-primary text-white hover:bg-primary/90 rounded-lg whitespace-nowrap">
+                I'm a Patient
+              </button>
+              <button onclick="startDoctorVerification()" class="px-8 py-4 bg-white text-primary border-2 border-primary hover:bg-gray-50 rounded-lg whitespace-nowrap">
+                I'm a Doctor
+              </button>
+            </div>
+            <div id="welcomeMessage" class="hidden">
+              <h2 class="text-2xl font-bold mb-4">Welcome to rURal Care!</h2>
+              <p class="text-gray-600">Thank you for registering. Start exploring our services below.</p>
+            </div>
+            <!-- Doctor Verification Form -->
+            <div id="doctorVerificationForm" class="hidden space-y-6">
+              <h2 class="text-2xl font-bold">Doctor Verification</h2>
+              <form onsubmit="handleDoctorVerification(event)">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">Select Identity Proof</label>
+                  <select name="identityProof" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" required>
+                    <option value="">Select Identity Proof</option>
+                    <option value="Aadhar">Aadhar Card</option>
+                    <option value="PAN">PAN Card</option>
+                    <option value="Driving License">Driving License</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">Upload Identity Proof</label>
+                  <input type="file" name="identityFile" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" accept="image/*, .pdf">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">Upload Medical Certificates</label>
+                  <input type="file" name="certificates" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" accept="image/*, .pdf" multiple>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">Unique Registered Number</label>
+                  <input type="text" name="registeredNumber" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" placeholder="Enter your unique registered number" required>
+                  <div id="uniqueIdError" class="error-message"></div>
+                </div>
+                <button type="submit" class="w-full bg-primary text-white py-3 rounded-lg hover:bg-primary/90">
+                  Submit for Verification
+                </button>
+                <div id="verificationStatus" class="success-message"></div>
+              </form>
+            </div>
+          </div>
+          <div class="relative h-[400px]">
+            <img src="https://public.readdy.ai/ai/img_res/3eb7fef96dd8d7282a26bc545d6b1419.jpg"
+                 alt="Doctor consultation"
+                 class="absolute inset-0 w-full h-full object-cover rounded-lg shadow-xl">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-16 bg-white">
+      <div class="container mx-auto px-4">
+        <div class="grid md:grid-cols-2 gap-12 items-center">
+          <div class="relative h-[400px]">
+            <img src="https://public.readdy.ai/ai/img_res/c9995f53512337a6182a74b821dedc2d.jpg"
+                 alt="About Us"
+                 class="absolute inset-0 w-full h-full object-cover rounded-lg shadow-xl">
+          </div>
+          <div class="space-y-6">
+            <h2 class="text-3xl font-bold">Bridging Healthcare Gaps in Rural Communities</h2>
+            <p class="text-gray-600">
+              At rURal Care, we are dedicated to revolutionizing healthcare access in rural areas. Our platform connects patients with qualified doctors in real-time, ensuring timely medical attention regardless of location. We believe everyone deserves access to quality healthcare, and we are here to make that a reality.
+            </p>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="p-4 bg-gray-50 rounded-lg">
+                <div class="text-primary text-2xl font-bold">2000+</div>
+                <div class="text-gray-600">Registered Doctors</div>
+              </div>
+              <div class="p-4 bg-gray-50 rounded-lg">
+                <div class="text-primary text-2xl font-bold">50000+</div>
+                <div class="text-gray-600">Patient Consultations</div>
+              </div>
+              <div class="p-4 bg-gray-50 rounded-lg">
+                <div class="text-primary text-2xl font-bold">98%</div>
+                <div class="text-gray-600">Patient Satisfaction</div>
+              </div>
+              <div class="p-4 bg-gray-50 rounded-lg">
+                <div class="text-primary text-2xl font-bold">24/7</div>
+                <div class="text-gray-600">Support Available</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-16 bg-gray-50">
+      <div class="container mx-auto px-4">
+        <h2 class="text-3xl font-bold text-center mb-12">Our Services</h2>
+        <div class="grid md:grid-cols-3 gap-8">
+          <div class="text-center p-6 bg-white rounded-lg shadow-sm transform transition duration-300 hover:scale-105 hover:shadow-lg">
+            <div class="w-16 h-16 mx-auto mb-4 bg-primary/10 rounded-full flex items-center justify-center group-hover:bg-primary/20">
+              <i class="ri-file-list-3-line text-primary ri-2x"></i>
+            </div>
+            <h3 class="text-xl font-semibold mb-4">Post Your Health Issue</h3>
+            <p class="text-gray-600">Describe your symptoms and medical needs in our secure platform.</p>
+            <button onclick="showModal('appointmentModal')" class="mt-4 px-4 py-2 bg-primary text-white hover:bg-primary/90 rounded-lg transition duration-300">
+              Post Now
+            </button>
+          </div>
+          <div class="text-center p-6 bg-white rounded-lg shadow-sm transform transition duration-300 hover:scale-105 hover:shadow-lg">
+            <div class="w-16 h-16 mx-auto mb-4 bg-primary/10 rounded-full flex items-center justify-center group-hover:bg-primary/20">
+              <i class="ri-map-pin-user-line text-primary ri-2x"></i>
+            </div>
+            <h3 class="text-xl font-semibold mb-4">Find a Doctor</h3>
+            <p class="text-gray-600">Search for qualified doctors in your area.</p>
+            <button onclick="findDoctors()" class="mt-4 px-4 py-2 bg-primary text-white hover:bg-primary/90 rounded-lg transition duration-300">
+              Find a Doctor
+            </button>
+          </div>
+          <div class="text-center p-6 bg-white rounded-lg shadow-sm transform transition duration-300 hover:scale-105 hover:shadow-lg">
+            <div class="w-16 h-16 mx-auto mb-4 bg-primary/10 rounded-full flex items-center justify-center group-hover:bg-primary/20">
+              <i class="ri-heart-pulse-line text-primary ri-2x"></i>
+            </div>
+            <h3 class="text-xl font-semibold mb-4">Receive Care</h3>
+            <p class="text-gray-600">Get professional medical care and secure payment processing.</p>
+            <button onclick="showModal('appointmentModal')" class="mt-4 px-4 py-2 bg-primary text-white hover:bg-primary/90 rounded-lg transition duration-300">
+              Book Appointment
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Requests Section -->
+    <section id="active-requests" class="py-16 bg-gray-50">
+      <div class="container mx-auto px-4">
+        <h2 class="text-3xl font-bold text-center mb-12">Active Requests</h2>
+        <div id="activeRequestsContainer" class="grid md:grid-cols-3 gap-6">
+          <!-- Active requests will be dynamically added here -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer id="contact" class="bg-gray-900 text-white py-12">
+    <div class="container mx-auto px-4">
+      <div class="grid md:grid-cols-4 gap-8">
+        <div>
+          <h3 class="font-['Pacifico'] text-2xl mb-4">logo</h3>
+          <p class="text-gray-400">Connecting rural communities with quality healthcare, anytime, anywhere.</p>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-4">Quick Links</h4>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-gray-400 hover:text-white">About Us</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white">Services</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white">Contact</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white">FAQs</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-4">Legal</h4>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-gray-400 hover:text-white">Privacy Policy</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white">Terms of Service</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white">Cookie Policy</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-4">Download Our App</h4>
+          <div class="space-y-4">
+            <button class="flex items-center space-x-2 bg-white text-black px-4 py-2 rounded-lg hover:bg-gray-100 w-full">
+              <i class="ri-apple-fill ri-lg"></i>
+              <span>App Store</span>
+            </button>
+            <button class="flex items-center space-x-2 bg-white text-black px-4 py-2 rounded-lg hover:bg-gray-100 w-full">
+              <i class="ri-google-play-fill ri-lg"></i>
+              <span>Google Play</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+        <p>&copy; 2025 MediConnect. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modals -->
+  <div id="patientModal" class="modal">
+    <div class="modal-content">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="text-xl font-semibold">Register as Patient</h3>
+        <button onclick="hideModal('patientModal')" class="text-gray-500 hover:text-gray-700">
+          <i class="ri-close-line ri-lg"></i>
+        </button>
+      </div>
+      <form class="space-y-4" onsubmit="handlePatientRegistration(event)">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+          <input type="text" name="name" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" required>
+          <div id="nameError" class="error-message"></div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+          <input type="email" name="email" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" required>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+          <input type="tel" name="phone" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" required>
+          <div id="phoneError" class="error-message"></div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+          <input type="password" name="password" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" required>
+          <div id="passwordError" class="error-message"></div>
+        </div>
+        <button type="submit" class="w-full bg-primary text-white py-2 rounded-lg hover:bg-primary/90">Register</button>
+      </form>
+      <div class="mt-4 text-center">
+        <p class="text-gray-600">Already have an account? <button onclick="showModal('loginModal')" class="text-primary hover:text-primary/80">Login here</button></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="modal">
+    <div class="modal-content">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="text-xl font-semibold">Login</h3>
+        <button onclick="hideModal('loginModal')" class="text-gray-500 hover:text-gray-700">
+          <i class="ri-close-line ri-lg"></i>
+        </button>
+      </div>
+      <form class="space-y-4" onsubmit="handleLogin(event)">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+          <input type="email" name="email" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" required>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+          <input type="password" name="password" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" required>
+        </div>
+        <button type="submit" class="w-full bg-primary text-white py-2 rounded-lg hover:bg-primary/90">Login</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Appointment Modal -->
+  <div id="appointmentModal" class="modal">
+    <div class="modal-content max-w-2xl">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="text-xl font-semibold">Book an Appointment</h3>
+        <button onclick="hideModal('appointmentModal')" class="text-gray-500 hover:text-gray-700">
+          <i class="ri-close-line ri-lg"></i>
+        </button>
+      </div>
+      <form class="space-y-6" onsubmit="handleAppointmentSubmit(event)">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Type of Consultation</label>
+          <select name="consultationType" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" required>
+            <option value="">Select Consultation Type</option>
+            <option value="General Consultation">General Consultation</option>
+            <option value="Pediatric Care">Pediatric Care</option>
+            <option value="Dental Emergency">Dental Emergency</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Describe Your Symptoms</label>
+          <textarea name="symptoms" rows="4" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" placeholder="Please describe your symptoms in detail..." required></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Preferred Date</label>
+            <input type="date" name="date" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" required min="">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Preferred Time</label>
+            <input type="time" name="time" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" required min="">
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-primary text-white py-3 rounded-lg hover:bg-primary/90">
+          Book Appointment
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div id="successModal" class="modal">
+    <div class="modal-content">
+      <div class="text-center p-6">
+        <i class="ri-checkbox-circle-fill text-4xl text-green-500"></i>
+        <h3 class="text-xl font-semibold mt-4">Appointment Booked!</h3>
+        <p class="text-gray-600 mt-2">Your request has been submitted successfully. A doctor will accept your request shortly.</p>
+        <button onclick="hideModal('successModal')" class="mt-4 px-4 py-2 bg-primary text-white hover:bg-primary/90 rounded-lg">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let activeRequests = [];
+    let currentDoctor = null;
+    let isDoctor = false; // Flag to track if the user is a doctor
+
+    // Simulate some active requests
+    const sampleRequests = [
+      {
+        type: "General Consultation",
+        time: "Just now",
+        status: "Pending",
+        symptoms: "Fever, headache, and fatigue.",
+        distance: "0.5 miles away",
+        location: { lat: 40.7128, lng: -74.0060 },
+        patientName: "John Doe",
+        contact: "+1 555-0126",
+        appointment: {
+          date: "2023-10-15",
+          time: "10:00 AM"
+        },
+        travelCharge: 50,
+        isPaid: false // Payment status
+      },
+      {
+        type: "Pediatric Care",
+        time: "10 minutes ago",
+        status: "Pending",
+        symptoms: "Cough and cold in a 5-year-old child.",
+        distance: "1.2 miles away",
+        location: { lat: 40.73061, lng: -73.935242 },
+        patientName: "Jane Smith",
+        contact: "+1 555-0127",
+        appointment: {
+          date: "2023-10-16",
+          time: "11:00 AM"
+        },
+        travelCharge: 60,
+        isPaid: false // Payment status
+      }
+    ];
+
+    // Set the minimum date and time for the appointment calendar
+    function setMinDateTime() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+
+      const dateInput = document.querySelector('input[type="date"]');
+      const timeInput = document.querySelector('input[type="time"]');
+
+      if (dateInput) {
+        dateInput.setAttribute('min', `${year}-${month}-${day}`);
+      }
+
+      if (timeInput) {
+        timeInput.setAttribute('min', `${hours}:${minutes}`);
+      }
+    }
+
+    // Show modal function
+    function showModal(modalId) {
+      document.getElementById(modalId).style.display = 'block';
+      document.body.style.overflow = 'hidden';
+      if (modalId === 'appointmentModal') {
+        setMinDateTime();
+      }
+    }
+
+    // Hide modal function
+    function hideModal(modalId) {
+      document.getElementById(modalId).style.display = 'none';
+      document.body.style.overflow = 'auto';
+      if (modalId === 'patientModal') {
+        document.getElementById('nameError').textContent = '';
+        document.getElementById('phoneError').textContent = '';
+        document.getElementById('passwordError').textContent = '';
+      }
+      if (modalId === 'doctorVerificationForm') {
+        document.getElementById('doctorVerificationForm').reset();
+        document.getElementById('uniqueIdError').textContent = '';
+        document.getElementById('verificationStatus').textContent = '';
+      }
+    }
+
+    // Function to start doctor verification
+    function startDoctorVerification() {
+      // Hide registration buttons
+      document.getElementById('registrationButtons').style.display = 'none';
+      // Show doctor verification form
+      document.getElementById('doctorVerificationForm').style.display = 'block';
+    }
+
+    // Handle Doctor Verification
+    function handleDoctorVerification(event) {
+      event.preventDefault();
+      const formData = new FormData(event.target);
+      const registeredNumber = formData.get('registeredNumber');
+
+      // Clear previous error messages
+      document.getElementById('uniqueIdError').textContent = '';
+      document.getElementById('verificationStatus').textContent = '';
+
+      // Validate unique ID
+      if (!validateUniqueId(registeredNumber)) {
+        document.getElementById('uniqueIdError').textContent = 'Unique ID must contain letters, numbers, and / only.';
+        return;
+      }
+
+      // Display validation message
+      document.getElementById('verificationStatus').textContent = 'Your certificates are being validated...';
+
+      // Simulate API call to verify doctor
+      setTimeout(() => {
+        // Simulate a successful response
+        const data = { verified: true }; // Always return true for testing
+        if (data.verified) {
+          // Display success message
+          document.getElementById('verificationStatus').textContent = 'Request sent to higher authorities for verification.';
+          // Hide verification form after 3 seconds
+          setTimeout(() => {
+            document.getElementById('doctorVerificationForm').style.display = 'none';
+            document.getElementById('welcomeMessage').style.display = 'block';
+            document.getElementById('profileSection').style.display = 'block';
+            document.querySelector('.profile-name').textContent = 'Dr. Verified';
+            isDoctor = true; // Set the user as a doctor
+            // Load active requests after successful registration
+            activeRequests = sampleRequests;
+            updateActiveRequests();
+          }, 3000);
+        } else {
+          document.getElementById('verificationStatus').textContent = 'Verification failed. Please check your details and try again.';
+        }
+      }, 2000); // Simulate a 2-second delay for validation
+    }
+
+    // Validate unique ID
+    function validateUniqueId(id) {
+      const uniqueIdRegex = /^[A-Za-z0-9\/]+$/; // Allows letters, numbers, and /
+      return uniqueIdRegex.test(id);
+    }
+
+    // Handle Patient Registration
+    function handlePatientRegistration(event) {
+      event.preventDefault();
+      const form = event.target;
+      const name = form.querySelector('input[name="name"]').value;
+      const phone = form.querySelector('input[name="phone"]').value;
+      const password = form.querySelector('input[name="password"]').value;
+
+      // Clear previous error messages
+      document.getElementById('nameError').textContent = '';
+      document.getElementById('phoneError').textContent = '';
+      document.getElementById('passwordError').textContent = '';
+
+      let isValid = true;
+
+      // Validate name
+      if (!validateName(name)) {
+        document.getElementById('nameError').textContent = 'Name should contain only letters.';
+        isValid = false;
+      }
+
+      // Validate phone number
+      if (!validatePhoneNumber(phone)) {
+        document.getElementById('phoneError').textContent = 'Please enter a valid 10-digit phone number.';
+        isValid = false;
+      }
+
+      // Validate password
+      if (!validatePassword(password)) {
+        document.getElementById('passwordError').textContent = 'Password must contain at least one letter, one number, and one special character.';
+        isValid = false;
+      }
+
+      if (isValid) {
+        hideModal('patientModal');
+        document.getElementById('registrationButtons').style.display = 'none';
+        document.getElementById('welcomeMessage').style.display = 'block';
+        isDoctor = false; // Set the user as a patient
+        // Show the appointment form after successful registration
+        showModal('appointmentModal');
+      }
+    }
+
+    // Handle Login
+    function handleLogin(event) {
+      event.preventDefault();
+      const form = event.target;
+      const email = form.querySelector('input[name="email"]').value;
+      const password = form.querySelector('input[name="password"]').value;
+
+      // Simulate login validation
+      if (email === "test@example.com" && password === "password123") {
+        hideModal('loginModal');
+        document.getElementById('registrationButtons').style.display = 'none';
+        document.getElementById('welcomeMessage').style.display = 'block';
+        isDoctor = false; // Set the user as a patient
+        // Show the appointment form after successful login
+        showModal('appointmentModal');
+      } else {
+        alert('Invalid email or password. Please try again.');
+      }
+    }
+
+    // Handle Appointment Submission
+    function handleAppointmentSubmit(event) {
+      event.preventDefault();
+      const formData = new FormData(event.target);
+      const selectedDate = new Date(`${formData.get('date')}T${formData.get('time')}`);
+      const now = new Date();
+
+      if (selectedDate <= now) {
+        alert('Please select a future date and time for the appointment.');
+        return;
+      }
+
+      const newRequest = {
+        type: formData.get('consultationType'),
+        time: 'Just now',
+        status: 'Pending',
+        symptoms: formData.get('symptoms'),
+        distance: '0.5 miles away',
+        location: { lat: 40.7128, lng: -74.0060 },
+        patientName: 'Current User',
+        contact: '+1 555-0126',
+        appointment: {
+          date: formData.get('date'),
+          time: formData.get('time')
+        },
+        travelCharge: 50,
+        isPaid: false
+      };
+      activeRequests.unshift(newRequest);
+      updateActiveRequests();
+      hideModal('appointmentModal');
+      showModal('successModal');
+    }
+
+    // Update Active Requests
+    function updateActiveRequests() {
+      const container = document.getElementById('activeRequestsContainer');
+      if (activeRequests.length === 0) {
+        container.innerHTML = '<p class="text-gray-600 text-center">No active requests found.</p>';
+        return;
+      }
+      container.innerHTML = activeRequests.map((request, index) => `
+        <div class="bg-white p-6 rounded-lg shadow-sm">
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <h3 class="font-semibold">${request.type}</h3>
+              <p class="text-sm text-gray-600">Posted ${request.time}</p>
+            </div>
+            <span class="px-3 py-1 bg-${request.status === 'Accepted' ? 'green' : 'yellow'}-100 text-${request.status === 'Accepted' ? 'green' : 'yellow'}-800 rounded-full text-sm">${request.status}</span>
+          </div>
+          <p class="text-gray-600 mb-4">${request.symptoms}</p>
+          <div class="mb-4">
+            <p class="text-sm text-gray-600">Patient: ${request.patientName}</p>
+            <p class="text-sm text-gray-600">Contact: ${request.contact}</p>
+            <p class="text-sm text-gray-600">Appointment: ${request.appointment.date} at ${request.appointment.time}</p>
+            ${!isDoctor ? `
+              <p class="text-sm text-gray-600">Travelling Charges: $${request.travelCharge}</p>
+              <p class="text-sm text-gray-600">Payment Status: ${request.isPaid ? 'Paid' : 'Pending'}</p>
+            ` : ''}
+          </div>
+          <div class="flex items-center justify-between">
+            <div class="flex items-center text-sm text-gray-500">
+              <i class="ri-map-pin-line mr-2"></i>
+              <span>${request.distance}</span>
+            </div>
+            <div class="flex space-x-2">
+              ${isDoctor && request.status === 'Pending' ? `
+                <button onclick="acceptRequest(${index})" class="px-4 py-2 bg-primary text-white hover:bg-primary/90 rounded-lg">
+                  Accept
+                </button>
+                <button onclick="ignoreRequest(${index})" class="px-4 py-2 bg-gray-500 text-white hover:bg-gray-600 rounded-lg">
+                  Ignore
+                </button>
+              ` : ''}
+              ${request.isPaid ? `
+                <button onclick="showDirections(${request.location.lat}, ${request.location.lng})" class="text-primary hover:text-primary/80">
+                  <i class="ri-route-line mr-1"></i>Get Directions
+                </button>
+              ` : !isDoctor ? `
+                <button onclick="payTravelCharge(${index})" class="text-primary hover:text-primary/80">
+                  <i class="ri-money-dollar-circle-line mr-1"></i>Pay Travelling Charges
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Accept a request
+    function acceptRequest(index) {
+      activeRequests[index].status = 'Accepted';
+      currentDoctor = { name: 'Dr. Verified', contact: '+1 555-0127' }; // Example doctor details
+      updateActiveRequests();
+      showModal('successModal');
+    }
+
+    // Ignore a request
+    function ignoreRequest(index) {
+      activeRequests.splice(index, 1); // Remove the request from the list
+      updateActiveRequests();
+    }
+
+    // Pay Travelling Charges
+    function payTravelCharge(index) {
+      activeRequests[index].isPaid = true; // Mark the payment as paid
+      updateActiveRequests();
+    }
+
+    // Show Directions
+    function showDirections(lat, lng) {
+      window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`);
+    }
+
+    // Validation functions
+    function validateName(name) {
+      const nameRegex = /^[A-Za-z\s]+$/; // Only letters and spaces
+      return nameRegex.test(name);
+    }
+
+    function validatePhoneNumber(phone) {
+      const phoneRegex = /^\d{10}$/; // 10-digit phone number
+      return phoneRegex.test(phone);
+    }
+
+    function validatePassword(password) {
+      const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/; // At least one letter, one number, and one special character
+      return passwordRegex.test(password);
+    }
+
+    // Smooth scrolling for navigation links
+    document.addEventListener('DOMContentLoaded', function() {
+      const navLinks = document.querySelectorAll('nav a[href^="#"]');
+      navLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          const targetId = this.getAttribute('href').slice(1);
+          const targetElement = document.getElementById(targetId);
+          if (targetElement) {
+            window.scrollTo({
+              top: targetElement.offsetTop - 80,
+              behavior: 'smooth'
+            });
+          }
+        });
+      });
+    });
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+      if (event.target.classList.contains('modal')) {
+        event.target.style.display = 'none';
+        document.body.style.overflow = 'auto';
+      }
+    }
+  </script>
+</body>
+</html>
